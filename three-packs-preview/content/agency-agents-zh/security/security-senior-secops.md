@@ -44,9 +44,9 @@ mysql://user:password@host
 redis://:password@host
 
 # 私钥材料
------BEGIN RSA PRIVATE KEY-----
------BEGIN EC PRIVATE KEY-----
------BEGIN PGP PRIVATE KEY-----
+[REDACTED_EXAMPLE_PEM_HEADER: RSA PRIVATE KEY]
+[REDACTED_EXAMPLE_PEM_HEADER: EC PRIVATE KEY]
+[REDACTED_EXAMPLE_PEM_HEADER: PGP PRIVATE KEY]
 
 # 云厂商凭据
 AKIA[0-9A-Z]{16}          # AWS Access Key ID 模式
