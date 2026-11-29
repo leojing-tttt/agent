@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>三能力包对比浏览器 · digital-marketing-pro / agency-agents / agency-agents-zh</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.2.6/dist/purify.min.js"></script>
+  <style>
+    :root {
+      --bg: #f3efe6;
+      --panel: #fffdf8;
+      --ink: #1c1914;
+      --muted: #6b6458;
+      --line: #ddd4c4;
+      --accent: #0f6b4c;
+      --rail: #e8e1d4;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+      --sans: "Source Sans 3", "Noto Sans SC", system-ui, sans-serif;
+      --display: "Fraunces", "Noto Serif SC", Georgia, serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--sans);
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse 80% 50% at 10% -10%, #d9ebe2 0%, transparent 55%),
+        radial-gradient(ellipse 60% 40% at 100% 0%, #f0e0d0 0%, transparent 50%),
+        var(--bg);
+    }
+    .app {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100%;
+      max-width: 1480px;
+      margin: 0 auto;
+    }
+    header {
+      padding: 1rem 1.25rem 0.75rem;
+      border-bottom: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 88%, transparent);
+      backdrop-filter: blur(8px);
+    }
+    header h1 {
+      font-family: var(--display);
+      font-weight: 550;
+      font-size: 1.35rem;
+      margin: 0 0 0.25rem;
+      letter-spacing: -0.02em;
+    }
+    header p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+    }
+    .tab {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--ink);
+      border-radius: 999px;
+      padding: 0.4rem 0.85rem;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.86rem;
+    }
+    .tab.active {
+      color: #fff;
+      border-color: transparent;
+    }
+    .tab small { opacity: 0.8; margin-left: 0.35rem; }
+    .main {
+      display: grid;
+      grid-template-columns: minmax(260px, 340px) 1fr;
+      min-height: 0;
+    }
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; grid-template-rows: 42vh 1fr; }
+    }
+    .sidebar {
+      border-right: 1px solid var(--line);
+      background: color-mix(in srgb, var(--panel) 92%, var(--rail));
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .tools {
+      padding: 0.75rem;
+      border-bottom: 1px solid var(--line);
+      display: grid;
+      gap: 0.5rem;
+    }
+    .tools input, .tools select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0.5rem 0.65rem;
+      font: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    .folder-list, .file-list {
+      overflow: auto;
+      min-height: 0;
+    }
+    .folder-list { max-height: 28%; border-bottom: 1px solid var(--line); }
+    .file-list { flex: 1; }
+    .item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+      background: transparent;
+      padding: 0.55rem 0.85rem;
+      cursor: pointer;
+      font: inherit;
+      color: inherit;
+    }
+    .item:hover { background: #fff; }
+    .item.active { background: #fff; box-shadow: inset 3px 0 0 var(--repo-color, var(--accent)); }
+    .item .t { font-size: 0.88rem; line-height: 1.3; }
+    .item .m {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+      word-break: break-all;
+    }
+    .viewer {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--panel);
+    }
+    .viewer-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    .viewer-bar .path {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      word-break: break-all;
+    }
+    .viewer-bar a {
+      color: var(--accent);
+      font-size: 0.85rem;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      padding: 0.55rem 1rem;
+      border-bottom: 1px solid var(--line);
+      background: var(--rail);
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .chip {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 999px;
+      padding: 0.15rem 0.55rem;
+    }
+    .body {
+      overflow: auto;
+      padding: 1.25rem 1.4rem 3rem;
+      min-height: 0;
+    }
+    .body.raw {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .md h1, .md h2, .md h3 { font-family: var(--display); letter-spacing: -0.02em; }
+    .md h1 { font-size: 1.7rem; margin-top: 0; }
+    .md h2 { font-size: 1.25rem; margin-top: 1.6rem; border-bottom: 1px solid var(--line); padding-bottom: 0.3rem; }
+    .md p, .md li { line-height: 1.65; }
+    .md code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--rail);
+      padding: 0.1em 0.35em;
+      border-radius: 4px;
+    }
+    .md pre {
+      background: #1c1914;
+      color: #f3efe6;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      overflow: auto;
+    }
+    .md pre code { background: transparent; color: inherit; padding: 0; }
+    .md blockquote {
+      margin: 1rem 0;
+      padding: 0.2rem 0 0.2rem 0.9rem;
+      border-left: 3px solid var(--repo-color, var(--accent));
+      color: var(--muted);
+    }
+    .md table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+    .md th, .md td { border: 1px solid var(--line); padding: 0.4rem 0.55rem; }
+    .empty {
+      color: var(--muted);
+      padding: 2rem 1rem;
+      text-align: center;
+    }
+    .compare-hint {
+      margin-top: 0.55rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .mode-toggle {
+      display: inline-flex;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .mode-toggle button {
+      border: 0;
+      background: #fff;
+      padding: 0.35rem 0.65rem;
+      cursor: pointer;
+      font: inherit;
+      font-size: 0.8rem;
+    }
+    .mode-toggle button.on { background: var(--ink); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>三能力包对比浏览器</h1>
+      <p>本地镜像：digital-marketing-pro · agency-agents · agency-agents-zh。点仓库 → 目录 → 文件，逐个看它们「想干什么」。</p>
+      <div class="tabs" id="tabs"></div>
+      <p class="compare-hint" id="stats">加载目录中…</p>
+    </header>
+    <div class="main">
+      <aside class="sidebar">
+        <div class="tools">
+          <input id="q" type="search" placeholder="搜索标题 / 路径…" />
+          <select id="folder"></select>
+        </div>
+        <div class="folder-list" id="folders"></div>
+        <div class="file-list" id="files"></div>
+      </aside>
+      <section class="viewer">
+        <div class="viewer-bar">
+          <div class="path" id="path">选择左侧文件</div>
+          <div style="display:flex;gap:0.6rem;align-items:center;">
+            <div class="mode-toggle">
+              <button type="button" id="modeMd" class="on">预览</button>
+              <button type="button" id="modeRaw">原文</button>
+            </div>
+            <a id="openRaw" href="#" target="_blank" rel="noopener">打开源文件</a>
+          </div>
+        </div>
+        <div class="meta-row" id="meta"></div>
+        <div class="body md" id="body"><div class="empty">从左侧选一个文件开始对比。</div></div>
+      </section>
+    </div>
+  </div>
+  <script>
+    const state = {
+      catalog: null,
+      repoId: null,
+      folder: "全部",
+      q: "",
+      file: null,
+      mode: "md",
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function repoMeta(id) {
+      return state.catalog.repos.find((r) => r.id === id);
+    }
+
+    function filesForRepo() {
+      let list = state.catalog.files.filter((f) => f.repo === state.repoId);
+      if (state.folder && state.folder !== "全部") {
+        list = list.filter((f) => f.folder === state.folder);
+      }
+      const q = state.q.trim().toLowerCase();
+      if (q) {
+        list = list.filter((f) =>
+          (f.title + " " + f.path + " " + f.name).toLowerCase().includes(q)
+        );
+      }
+      return list;
+    }
+
+    function renderTabs() {
+      const tabs = $("tabs");
+      tabs.innerHTML = "";
+      state.catalog.repos.forEach((r) => {
+        const b = document.createElement("button");
+        b.className = "tab" + (r.id === state.repoId ? " active" : "");
+        b.style.background = r.id === state.repoId ? r.color : "";
+        b.innerHTML = `${r.title}<small>${r.fileCount}</small>`;
+        b.title = `${r.kind} · ${r.stars}`;
+        b.onclick = () => {
+          state.repoId = r.id;
+          state.folder = "全部";
+          state.file = null;
+          document.documentElement.style.setProperty("--repo-color", r.color);
+          renderAll();
+        };
+        tabs.appendChild(b);
+      });
+    }
+
+    function renderFolders() {
+      const r = repoMeta(state.repoId);
+      const box = $("folders");
+      const sel = $("folder");
+      const folders = [{ name: "全部", count: r.fileCount }, ...r.folders];
+      box.innerHTML = "";
+      sel.innerHTML = "";
+      folders.forEach((f) => {
+        const b = document.createElement("button");
+        b.className = "item" + (state.folder === f.name ? " active" : "");
+        b.innerHTML = `<div class="t">${f.name}</div><div class="m">${f.count} 个文件</div>`;
+        b.onclick = () => {
+          state.folder = f.name;
+          sel.value = f.name;
+          renderFiles();
+          renderFoldersActive();
+        };
+        box.appendChild(b);
+        const opt = document.createElement("option");
+        opt.value = f.name;
+        opt.textContent = `${f.name} (${f.count})`;
+        sel.appendChild(opt);
+      });
+      sel.value = state.folder;
+    }
+
+    function renderFoldersActive() {
+      [...$("folders").children].forEach((el) => {
+        const name = el.querySelector(".t").textContent;
+        el.classList.toggle("active", name === state.folder);
+      });
+    }
+
+    function renderFiles() {
+      const list = filesForRepo();
+      const box = $("files");
+      box.innerHTML = "";
+      if (!list.length) {
+        box.innerHTML = `<div class="empty">无匹配文件</div>`;
+        return;
+      }
+      list.forEach((f) => {
+        const b = document.createElement("button");
+        b.className = "item" + (state.file && state.file.path === f.path ? " active" : "");
+        b.innerHTML = `<div class="t">${escapeHtml(f.title)}</div><div class="m">${escapeHtml(f.path)}</div>`;
+        b.onclick = () => {
+          state.file = f;
+          renderFiles();
+          loadFile(f);
+        };
+        box.appendChild(b);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function loadFile(f) {
+      const r = repoMeta(f.repo);
+      $("path").textContent = `${r.name}/${f.path}`;
+      $("openRaw").href = `content/${f.repo}/${f.path}`;
+      $("meta").innerHTML = `
+        <span class="chip">${escapeHtml(r.title)}</span>
+        <span class="chip">${escapeHtml(f.folder)}</span>
+        <span class="chip">${escapeHtml(f.ext)}</span>
+        <span class="chip">${(f.bytes / 1024).toFixed(1)} KB</span>
+        <span class="chip"><a href="${r.url}" target="_blank" rel="noopener">GitHub 仓库</a></span>
+      `;
+      $("body").innerHTML = `<div class="empty">加载中…</div>`;
+      try {
+        const res = await fetch(`content/${f.repo}/${encodeURI(f.path).replaceAll("%2F", "/")}`);
+        if (!res.ok) throw new Error(res.status + " " + res.statusText);
+        const text = await res.text();
+        state.rawText = text;
+        paintBody();
+      } catch (e) {
+        $("body").innerHTML = `<div class="empty">读取失败：${escapeHtml(e.message)}</div>`;
+      }
+    }
+
+    function paintBody() {
+      const body = $("body");
+      const text = state.rawText || "";
+      if (state.mode === "raw" || !state.file || state.file.ext !== ".md") {
+        body.className = "body raw";
+        body.textContent = text;
+        return;
+      }
+      body.className = "body md";
+      const html = marked.parse(text, { async: false });
+      body.innerHTML = DOMPurify.sanitize(html);
+    }
+
+    function renderStats() {
+      const parts = state.catalog.repos.map(
+        (r) => `${r.title} ${r.fileCount}`
+      );
+      $("stats").textContent =
+        `共 ${state.catalog.files.length} 个文本文件（md/json/yaml/txt 等）· ` +
+        parts.join(" · ") +
+        " · 样本为上游浅克隆镜像，便于离线对比";
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderFolders();
+      renderFiles();
+      renderStats();
+      if (!state.file) {
+        $("body").innerHTML = `<div class="empty">从左侧选一个文件开始对比。<br/>当前：${escapeHtml(repoMeta(state.repoId).kind)}</div>`;
+        $("path").textContent = "选择左侧文件";
+        $("meta").innerHTML = "";
+      }
+    }
+
+    $("q").addEventListener("input", (e) => {
+      state.q = e.target.value;
+      renderFiles();
+    });
+    $("folder").addEventListener("change", (e) => {
+      state.folder = e.target.value;
+      renderFoldersActive();
+      renderFiles();
+    });
+    $("modeMd").onclick = () => {
+      state.mode = "md";
+      $("modeMd").classList.add("on");
+      $("modeRaw").classList.remove("on");
+      paintBody();
+    };
+    $("modeRaw").onclick = () => {
+      state.mode = "raw";
+      $("modeRaw").classList.add("on");
+      $("modeMd").classList.remove("on");
+      paintBody();
+    };
+
+    fetch("catalog.json")
+      .then((r) => r.json())
+      .then((data) => {
+        state.catalog = data;
+        state.repoId = data.repos[0].id;
+        document.documentElement.style.setProperty("--repo-color", data.repos[0].color);
+        renderAll();
+      })
+      .catch((e) => {
+        $("stats").textContent = "目录加载失败：" + e.message;
+      });
+  </script>
+</body>
+</html>
